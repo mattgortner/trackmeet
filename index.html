@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Indoor Meet Timeline Estimator</title>
+
+<style>
+:root{--bg:#fafaf8;--fg:#1d1d1b;--mut:#6b6b66;--card:#fff;--line:#e2e2dc;--acc:#1f3a8a;--s1:#bfd3f5;--s2:#f5d9a8;--s3:#c9e5c4;--warn:#b42318;--ok:#18794e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#17181b;--fg:#ececea;--mut:#a0a09a;--card:#202226;--line:#33363c;--acc:#9db8ff;--s1:#2d4577;--s2:#6b5320;--s3:#2f5a2c;--warn:#ff8a7a;--ok:#6fd3a0;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}p.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.set{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;width:70px}
+input[type=time]{width:110px}
+.sum{display:flex;flex-wrap:wrap;gap:20px;margin-top:12px}
+.sum b{display:block;font-size:20px}.sum span{font-size:12px;color:var(--mut)}
+.over{color:var(--warn)}.under{color:var(--ok)}
+.bar{position:relative;height:34px;display:flex;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:11px;overflow:hidden;white-space:nowrap;border-right:1px solid var(--card)}
+.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--warn)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:0;font-size:13px}
+th{font-size:11px;color:var(--mut);text-align:left;font-weight:600;padding:4px 3px;white-space:nowrap}
+td{padding:4px 3px;border-top:1px solid var(--line);white-space:nowrap}
+td.t{font-variant-numeric:tabular-nums;font-weight:600}
+td input{width:38px;padding:3px 2px;font-size:12px;text-align:center}td input.nm{width:96px;text-align:left;padding:3px 4px}
+td input[type=number]{-moz-appearance:textfield}td input::-webkit-outer-spin-button,td input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+td button{padding:1px 5px}
+td input.tm{width:68px;text-align:center}
+td input.tm::placeholder{color:var(--mut);opacity:1}
+td input.ov{color:var(--acc);font-weight:700;border-color:var(--acc)}
+button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:3px 8px;cursor:pointer}
+small{color:var(--mut)}
+.lab{position:relative;height:92px;margin-top:4px}
+.lb{position:absolute;top:0;width:78px;font-size:11px;line-height:1.2;border-left:2px solid var(--line);padding-left:4px;overflow:hidden;white-space:nowrap;box-sizing:border-box}
+.lb b{display:block;font-size:12px}
+.lb span{display:block;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.lb.r{transform:translateX(-100%);border-left:0;border-right:2px solid var(--line);padding-left:0;padding-right:4px;text-align:right}
+select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
+.pre{display:flex;gap:6px;flex-wrap:wrap}
+nav{display:flex;gap:16px;border-bottom:1px solid var(--line);margin:8px 0 14px}nav button{border:0;border-radius:0;padding:8px 2px;color:var(--mut)}nav [aria-pressed=true]{color:var(--acc);box-shadow:inset 0 -2px;font-weight:650}#times{columns:2 340px;column-gap:32px;margin-top:12px}.race{display:grid;grid-template-columns:1fr 70px 68px;align-items:center;gap:6px;break-inside:avoid;padding:4px 0;font-size:14px}.race input{box-sizing:border-box;width:100%;text-align:center}.race small{text-align:center}.race label{font-size:14px;color:var(--fg)}#apply{background:var(--acc);color:var(--card);padding:7px 12px} </style>
+<main>
+<h1>Indoor Meet Timeline Estimator</h1>
+<nav><button id="meet" aria-pressed="true">Meet Timeline</button><button id="defs" aria-pressed="false">Defaults</button></nav><section id="timeline">
+<div class="card">
+<div class="set">
+<label>CNYITA schedule<select id="sch"><option value="1">Schedule 1</option><option value="2">Schedule 2</option></select></label>
+<label>Meet start<input type="time" id="start" value="16:30"></label>
+<div class="pre"><button data-t="16:30">4:30 PM</button><button data-t="09:00">9:00 AM</button><button data-t="14:00">2:00 PM</button><button data-t="19:00">7:00 PM</button></div>
+<label>Meet length (hrs)<input type="number" id="len" value="4.5" step="0.25" min="1"></label>
+<label>Speed factor<input type="number" id="fac" value="1" step="0.05" min="0.5"></label>
+</div>
+<div class="sum" id="sum"></div>
+</div>
+<div class="card">
+<div id="bar"></div>
+<small>Red line = end of the meet window. Track events only; field events run at the same time.</small>
+</div>
+<div class="card scroll">
+<table>
+<thead><tr><th></th><th>Event</th><th title="Calculated start (gray). Type an actual start time to override it; later events shift. Clear to go back to calculated.">Start</th><th title="Entries per gender">Girls/Boys</th><th>Per heat</th><th title="Run time per heat (min)">Run (min)</th><th title="Turnover between heats (min)">Turn/heat</th><th title="Heats per gender">Heats (G/B)</th><th>Length</th><th>Ends</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p><button id="add">+ Add event</button> <small>Girls/Boys and Heats are per gender: 10 means 10 girls and 10 boys (heats count for both). Heats: type a number to override, or leave blank to use entries ÷ per heat (shown in gray). Per heat = lanes (sprints) or athletes per section (distance). Run and Turn are decimal minutes per heat. Hurdle setup and takedown are added once per event. Speed factor scales every time to match how fast your meet actually runs.</small></p>
+</div>
+</section><form id="defaults" hidden>
+<div class="card"><b>Race duration and heat size</b><br><small>Times are estimates, not verified averages. Per heat counts racers for individual events and teams for relays.</small><div id="times"></div></div>
+<div class="card"><b>Turnover per heat</b> <small>Decimal minutes</small><div class="set" style="margin-top:10px"><label>Sprints<input type="number" required min="0" step="any" id="d_ts" value="0.85"></label><label>600m+<input type="number" required min="0" step="any" id="d_td" value="1.25"></label><label>Relays<input type="number" required min="0" step="any" id="d_tr" value="1.25"></label><label>Hurdles<input type="number" required min="0" step="any" id="d_th" value="0.85"></label></div></div>
+<div class="card"><b>Hurdle setup and takedown</b><div class="set" style="margin-top:8px"><label>Once per event (min)<input required type="number" min="0" step="any" id="d_extra" value="18"></label><small>10 minutes to set up and 8 to take down. Added once across both genders.</small></div></div>
+<button id="apply">Apply defaults</button> <small>Reloads the selected schedule and replaces all event edits.</small></form></main>
+<script>
+(function(){
+function R(n,g,c,r){return{n,g,c,r}}
+var P={
+smr:R("JV Sprint Medley Relay",5,5,4.5),
+r42:R("4x200m Relay",8,5,2),
+d32:R("3200m/3000m",10,18,14.7),
+d55:R("55m Dash",32,6,0.15),
+d10:R("1000m",22,15,4.2),
+d6:R("600m",22,11,2.2),
+hh:R("55m Hurdles",15,6,0.2),
+d3:R("300m",28,5.3,0.85),
+r48:R("4x800m Relay",6,5,12),
+r44:R("4x400m Relay",7,5,4.8),
+d16:R("1600m/1500m",18,16,6.5)};
+var O={1:["smr","r42","d32","d55","d10","d6","hh","d3","r48","r44","d16"],2:["smr","d10","r44","d55","d6","d16","hh","d3","r48","r42","d32"]};
+var CAT={smr:"r",r42:"r",r44:"r",r48:"r",d55:"s",d3:"s",hh:"h",d32:"d",d10:"d",d6:"d",d16:"d"};
+var D={extra:18,ts:0.85,td:1.25,tr:1.25,th:0.85};
+var $=i=>document.getElementById(i);
+function num(v,d){v=parseFloat(v);return isNaN(v)?d:v}
+function showDefaults(on){$("defaults").hidden=!on;$("timeline").hidden=on;$("meet").setAttribute("aria-pressed",!on);$("defs").setAttribute("aria-pressed",on)}
+$("meet").onclick=()=>showDefaults(false);$("defs").onclick=()=>showDefaults(true);
+Object.entries(P).forEach(([k,e],i)=>{
+ const sec=Math.round(e.r*60),unit=CAT[k]==="r"?"Teams":"Racers";
+ $("times").insertAdjacentHTML("beforeend",`<div style="break-inside:avoid">${i===0||i===6?'<div class="race"><small style="text-align:left">Event</small><small>Time (m:ss)</small><small>Per heat</small></div>':''}<div class="race"><label for="race_${k}">${e.n}</label><input required pattern="[0-9]+:[0-5][0-9]" title="Use minutes:seconds, for example 1:05" id="race_${k}" value="${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}"><input type="number" required min="1" step="any" id="size_${k}" aria-label="${e.n} ${unit} per heat" title="${unit} per heat" value="${e.c}"></div></div>`);
+});
+$("defaults").onsubmit=ev=>{ev.preventDefault();Object.keys(D).forEach(k=>D[k]=+$("d_"+k).value);Object.keys(P).forEach(k=>{let [m,s]=$("race_"+k).value.split(":").map(Number);P[k].r=(60*m+s)/60;P[k].c=+$("size_"+k).value});E=load($("sch").value);build();showDefaults(false)};
+function load(k){return O[k].map(x=>{var e={...P[x]},c=CAT[x];e.extra=c==="h"?D.extra:0;e.t=c==="s"?D.ts:c==="h"?D.th:c==="d"?D.td:D.tr;return e})}
+var E=load(1);
+function fmt(m){m=Math.round(m);var h=Math.floor(m/60)%24,mm=m%60,ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+(mm<10?"0":"")+mm+" "+ap}
+function esc(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function cell(i,k){return '<td><input type="number" step="any" min="0" data-i="'+i+'" data-k="'+k+'" value="'+E[i][k]+'"></td>'}
+function parseT(s,ref){s=(s||"").trim();if(!s)return 0;var m=/^(\d{1,2})(?::?(\d{2}))?\s*([ap])?m?$/i.exec(s);if(!m)return 0;var h=+m[1],mi=+(m[2]||0),a=(m[3]||"").toLowerCase();if(h>24||mi>59)return 0;if(a){h=h%12+(a==="p"?12:0)}else if(h<=12){var r=ref?parseT(ref):0,h1=h%12,h2=h1+12;h=Math.abs(h1*60+mi-r)<=Math.abs(h2*60+mi-r)?h1:h2}return h*60+mi}
+function tcell(i){var s=E[i].st;return '<td><input class="tm'+(s>0?' ov':'')+'" type="text" id="st'+i+'" data-i="'+i+'" data-k="st" value="'+(s>0?fmt(s):'')+'"></td>'}
+function hcell(i,k){return '<td><input type="number" step="1" min="0" id="'+k+i+'" data-i="'+i+'" data-k="'+k+'" value="'+(E[i][k]>0?E[i][k]:'')+'"></td>'}
+function build(){var h="";E.forEach((e,i)=>{h+='<tr><td><button data-mv="'+i+'" data-d="-1">↑</button><button data-mv="'+i+'" data-d="1">↓</button><button data-del="'+i+'">✕</button></td><td><input class="nm" type="text" data-i="'+i+'" data-k="n" value="'+esc(e.n)+'"></td>'+tcell(i)+cell(i,"g")+cell(i,"c")+cell(i,"r")+cell(i,"t")+hcell(i,"hg")+'<td class="t" id="l'+i+'"></td><td class="t" id="z'+i+'"></td></tr>'});$("rows").innerHTML=h;calc()}
+function calc(){var st=$("start").value.split(":"),t0=(+st[0]||0)*60+(+st[1]||0);var win=num($("len").value,4.5)*60,fac=num($("fac").value,1);var t=t0,segs=[],cols=["var(--s1)","var(--s2)","var(--s3)"];
+E.forEach((e,i)=>{var ag=e.c>0?Math.ceil(e.g/e.c):0,hg=e.hg>0?e.hg:ag,hb=hg;var len=((hg+hb)*(e.r+e.t)+(hg>0?e.extra||0:0))*fac;$("hg"+i).placeholder=ag;$("l"+i).textContent=Math.round(len)+" min";var inp=$("st"+i);inp.placeholder=fmt(t);if(e.st>0)t=e.st;inp.classList.toggle("ov",e.st>0);$("z"+i).textContent=fmt(t+len);segs.push({n:e.n,len,c:cols[i%3],st:t});t+=len});
+var end=t,total=end-t0,diff=total-win;$("sum").innerHTML='<div><b>'+fmt(end)+'</b><span>Estimated finish</span></div><div><b>'+Math.round(total)+' min</b><span>Total running time</span></div><div><b class="'+(diff>0?"over":"under")+'">'+(diff>0?"+":"")+Math.round(diff)+' min</b><span>'+(diff>0?"Over":"Under")+' the '+num($("len").value,4.5)+'-hr window</span></div>';
+var span=Math.max(total,win,1),b='<div class="bar">',l='<div class="lab">';
+segs.forEach((s,i)=>{var x=(s.st-t0)/span*100,lv=i%3;b+='<div class="seg" title="'+esc(s.n)+': '+fmt(s.st)+' to '+fmt(s.st+s.len)+'" style="left:'+x+'%;width:'+(s.len/span*100)+'%;background:'+s.c+'"></div>';l+='<div class="lb'+(x>86?' r':'')+'" style="left:'+x+'%;height:'+(lv*30+30)+'px;padding-top:'+(lv*30)+'px"><b>'+fmt(s.st)+'</b><span>'+esc(s.n)+'</span></div>'});b+='<div class="mark" style="left:'+Math.min(99.7,win/span*100)+'%"></div></div>'+l+'</div>';$("bar").innerHTML=b}
+document.addEventListener("input",ev=>{var el=ev.target,i=el.getAttribute("data-i");if(i!==null){var k=el.getAttribute("data-k");if(k==="st")return;E[i][k]=k==="n"?el.value:num(el.value,0);calc()}else if(["start","len","fac"].includes(el.id))calc();else if(el.id==="sch"){E=load(el.value);build()}});
+document.addEventListener("change",ev=>{var el=ev.target;if(el.getAttribute("data-k")==="st"){var i=+el.getAttribute("data-i");E[i].st=parseT(el.value,el.placeholder);calc();el.value=E[i].st>0?fmt(E[i].st):""}});
+document.addEventListener("click",ev=>{var el=ev.target;if(el.hasAttribute("data-t")){$("start").value=el.getAttribute("data-t");calc()}else if(el.hasAttribute("data-mv")){var i=+el.getAttribute("data-mv"),j=i+ +el.getAttribute("data-d");if(j>=0&&j<E.length){[E[i],E[j]]=[E[j],E[i]];build()}}else if(el.hasAttribute("data-del")){E.splice(+el.getAttribute("data-del"),1);build()}else if(el.id==="add"){E.push({n:"New event",g:20,b:20,c:6,r:1,t:1,s:0,d:0});build()}});
+build();
+})();
+</script>
+
+</html>
