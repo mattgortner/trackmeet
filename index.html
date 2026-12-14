@@ -38,10 +38,12 @@ small{color:var(--mut)}
 select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
 .pre{display:flex;gap:6px;flex-wrap:wrap}
 nav{display:flex;gap:16px;border-bottom:1px solid var(--line);margin:8px 0 14px}nav button{border:0;border-radius:0;padding:8px 2px;color:var(--mut)}nav [aria-pressed=true]{color:var(--acc);box-shadow:inset 0 -2px;font-weight:650}#times{columns:2 340px;column-gap:32px;margin-top:12px}.race{display:grid;grid-template-columns:1fr 70px 68px;align-items:center;gap:6px;break-inside:avoid;padding:4px 0;font-size:14px}.race input{box-sizing:border-box;width:100%;text-align:center}.race small{text-align:center}.race label{font-size:14px;color:var(--fg)}#apply{background:var(--acc);color:var(--card);padding:7px 12px}
-.jog{display:inline-flex;gap:3px;margin-left:4px}.event-cell{white-space:nowrap}.mobile-time,.mobile-key{display:none}
+.jog{display:inline-flex;gap:3px;margin-left:4px}.event-cell{white-space:nowrap}.event-cell .nm{width:clamp(172px,26vw,260px)}.mobile-time,.mobile-key{display:none}
 @media(max-width:700px){
-main{padding:12px 10px 28px}.set{gap:10px}.sum{gap:8px 16px}#bar,.desktop-key{display:none}.chart-card{display:none}.scroll table,.scroll tbody{display:block;width:100%;box-sizing:border-box}.scroll thead{display:none}.scroll tbody{border-left:2px solid var(--line);padding-left:12px}.scroll tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;position:relative}.scroll tr::before{content:"";position:absolute;left:-18px;top:19px;width:8px;height:8px;background:var(--acc);border-radius:50%}.scroll td{display:flex;flex-direction:column;gap:3px;min-width:0;border:0;padding:0;text-align:left}.scroll td:first-child{grid-column:1/-1;grid-row:5;flex-direction:row}.scroll .event-cell{grid-column:1/-1;grid-row:1;white-space:normal;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.scroll td:nth-child(3){grid-column:1/-1}.mobile-time{display:block;grid-column:1/-1;font-weight:700;color:var(--acc)}.scroll td.t::before{content:attr(aria-label);color:var(--mut);font-size:11px}.mobile-key{display:block;color:var(--mut);font-size:11px}.scroll td input{width:100%;box-sizing:border-box;font-size:16px}.scroll button{min-width:44px;min-height:44px}.jog{margin-left:0}.race{grid-template-columns:minmax(0,1fr) 70px 62px}#times{columns:1}.race input,.set input{font-size:16px}
+main{padding:12px 10px 28px}.set{gap:10px}.sum{gap:8px 16px}#bar,.desktop-key{display:none}.chart-card{display:none}.scroll table,.scroll tbody{display:block;width:100%;box-sizing:border-box}.scroll thead{display:none}.scroll tbody{border-left:2px solid var(--line);padding-left:12px}.scroll tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;position:relative}.scroll tr::before{content:"";position:absolute;left:-18px;top:19px;width:8px;height:8px;background:var(--acc);border-radius:50%}.scroll td{display:flex;flex-direction:column;gap:3px;min-width:0;border:0;padding:0;text-align:left}.scroll td:first-child{grid-column:1/-1;grid-row:4;flex-direction:row}.scroll .event-cell{grid-column:1/-1;grid-row:1;white-space:normal;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.scroll td:nth-child(3){grid-column:1/-1}.mobile-time{display:block;grid-column:1/-1;font-weight:700;color:var(--acc)}.scroll td.t::before{content:attr(aria-label);color:var(--mut);font-size:11px}.mobile-key{display:block;color:var(--mut);font-size:11px}.scroll td input{width:100%;box-sizing:border-box;font-size:16px}.scroll button{min-width:44px;min-height:44px}.jog{margin-left:0}.race{grid-template-columns:minmax(0,1fr) 70px 62px}#times{columns:1}.race input,.set input{font-size:16px}
 }
+.run-fields{display:flex;align-items:center;gap:3px}.run-fields input{width:40px;min-width:0;box-sizing:border-box}
+@media(max-width:700px){.scroll .run-fields input{width:100%;padding-inline:4px}.scroll .run-fields{width:100%}.scroll td:first-child{grid-row:5}}
 </style>
 <main>
 <h1>Indoor Meet Timeline Estimator</h1>
@@ -52,6 +54,7 @@ main{padding:12px 10px 28px}.set{gap:10px}.sum{gap:8px 16px}#bar,.desktop-key{di
 <label>Meet start<input type="time" id="start" value="16:30"></label>
 <div class="pre"><button data-t="16:30">4:30 PM</button><button data-t="09:00">9:00 AM</button><button data-t="14:00">2:00 PM</button><button data-t="19:00">7:00 PM</button></div>
 <label>Meet length (hrs)<input type="number" id="len" value="4.5" step="0.25" min="1"></label>
+<label>Between events (min)<input type="number" id="event-gap" value="5" min="0" step="any"></label>
 <label>Speed factor<input type="number" id="fac" value="1" step="0.05" min="0.5"></label>
 </div>
 <div class="sum" id="sum"></div>
@@ -62,31 +65,39 @@ main{padding:12px 10px 28px}.set{gap:10px}.sum{gap:8px 16px}#bar,.desktop-key{di
 </div>
 <div class="card scroll">
 <table>
-<thead><tr><th></th><th>Event</th><th title="Calculated start (gray). Type an actual start time to override it; later events shift. Clear to go back to calculated.">Start</th><th title="Entries per gender">Girls/Boys</th><th>Per heat</th><th title="Run time per heat (min)">Run (min)</th><th title="Turnover between heats (min)">Turn/heat</th><th title="Heats per gender">Heats (G/B)</th><th>Length</th><th>Ends</th></tr></thead>
+<thead><tr><th></th><th>Event</th><th title="Calculated start (gray). Type an actual start time to override it; later events shift. Clear to go back to calculated.">Start</th><th title="Heats in this race">Heats</th><th title="Run time per heat">Run (min / sec)</th><th title="Turnover between heats (min)">Turn/heat</th><th>Length</th><th>Ends</th></tr></thead>
 <tbody id="rows"></tbody>
 </table>
-<p><button id="add">+ Add event</button> <small>Girls/Boys and Heats are per gender: 10 means 10 girls and 10 boys (heats count for both). Heats: type a number to override, or leave blank to use entries ÷ per heat (shown in gray). Per heat = lanes (sprints) or athletes per section (distance). Run and Turn are decimal minutes per heat. Hurdle setup and takedown are added once per event. Use − or + to shift an event and everything after it by 10 minutes. Speed factor scales event durations to match how fast your meet actually runs.</small></p>
+<p><button id="add">+ Add event</button> <small>Enter the heat count for each Girls and Boys row. Use 0 to skip a group. Move or remove an event as a pair. Run is the race time per heat. Turn/heat is the wait between heats. Between events adds a separate gap after each event pair, before the next event that runs. Hurdle setup and takedown are added once per event. Use − or + to shift an event and everything after it by 10 minutes. Speed factor scales event durations to match how fast your meet actually runs.</small></p>
 </div>
 </section><form id="defaults" hidden>
-<div class="card"><b>Race duration and heat size</b><br><small>Times are estimates, not verified averages. Per heat counts racers for individual events and teams for relays.</small><div id="times"></div></div>
+<div class="card"><b>Race duration and heat count</b><br><small>Times are estimates, not verified averages. Set the number of heats for each group.</small><div id="times"></div></div>
 <div class="card"><b>Turnover per heat</b> <small>Decimal minutes</small><div class="set" style="margin-top:10px"><label>Sprints<input type="number" required min="0" step="any" id="d_ts" value="0.85"></label><label>600m+<input type="number" required min="0" step="any" id="d_td" value="1.25"></label><label>Relays<input type="number" required min="0" step="any" id="d_tr" value="1.25"></label><label>Hurdles<input type="number" required min="0" step="any" id="d_th" value="0.85"></label></div></div>
 <div class="card"><b>Hurdle setup and takedown</b><div class="set" style="margin-top:8px"><label>Once per event (min)<input required type="number" min="0" step="any" id="d_extra" value="18"></label><small>10 minutes to set up and 8 to take down. Added once across both genders.</small></div></div>
-<button id="apply">Apply defaults</button> <small>Reloads the selected schedule and replaces all event edits.</small></form></main>
+<div class="set"><div><button id="apply" type="submit">Apply defaults</button><br><small>Reloads the schedule and replaces event edits.</small></div>
+<div><button id="save-defaults" type="submit">Save as permanent defaults</button><br><small>Uses these settings when you reopen this page in this browser.</small></div></div>
+<p id="defaults-status" role="status"></p></form></main>
 <script>
 (function(){
-function R(n,g,c,r){return{n,g,c,r}}
+function R(names, girls, boys) {
+  return {names, defaults: [girls, boys].map(([seconds, heats]) => ({r: seconds / 60, heats}))};
+}
+function eventName(names, groupIndex) {
+  const distance = Array.isArray(names) ? names[groupIndex] : names;
+  return distance + " — " + groups[groupIndex];
+}
 var P={
-smr:R("JV Sprint Medley Relay",5,5,4.5),
-r42:R("4x200m Relay",8,5,2),
-d32:R("3200m/3000m",10,18,14.7),
-d55:R("55m Dash",32,6,0.15),
-d10:R("1000m",22,15,4.2),
-d6:R("600m",22,11,2.2),
-hh:R("55m Hurdles",15,6,0.2),
-d3:R("300m",28,5.3,0.85),
-r48:R("4x800m Relay",6,5,12),
-r44:R("4x400m Relay",7,5,4.8),
-d16:R("1600m/1500m",18,16,6.5)};
+smr:R("JV Sprint Medley Relay", [270, 1], [270, 1]),
+r42:R("4x200m Relay", [120, 4], [110, 3]),
+d32:R(["3000m", "3200m"], [885, 1], [885, 1]),
+d55:R("55m Dash", [9, 7], [8, 7]),
+d10:R("1000m", [225, 2], [200, 2]),
+d6:R("600m", [120, 3], [132, 3]),
+hh:R("55m Hurdles", [11, 4], [10, 4]),
+d3:R("300m", [50, 7], [45, 7]),
+r48:R("4x800m Relay", [750, 1], [640, 1]),
+r44:R("4x400m Relay", [300, 1], [280, 1]),
+d16:R(["1500m", "1600m"], [400, 1], [360, 1])};
 var O={1:["smr","r42","d32","d55","d10","d6","hh","d3","r48","r44","d16"],2:["smr","d10","r44","d55","d6","d16","hh","d3","r48","r42","d32"]};
 var CAT={smr:"r",r42:"r",r44:"r",r48:"r",d55:"s",d3:"s",hh:"h",d32:"d",d10:"d",d6:"d",d16:"d"};
 var D={extra:18,ts:0.85,td:1.25,tr:1.25,th:0.85};
@@ -94,28 +105,153 @@ var $=i=>document.getElementById(i);
 function num(v,d){v=parseFloat(v);return isNaN(v)?d:v}
 function showDefaults(on){$("defaults").hidden=!on;$("timeline").hidden=on;$("meet").setAttribute("aria-pressed",!on);$("defs").setAttribute("aria-pressed",on)}
 $("meet").onclick=()=>showDefaults(false);$("defs").onclick=()=>showDefaults(true);
-Object.entries(P).forEach(([k,e],i)=>{
- const sec=Math.round(e.r*60),unit=CAT[k]==="r"?"Teams":"Racers";
- $("times").insertAdjacentHTML("beforeend",`<div style="break-inside:avoid">${i===0||i===6?'<div class="race"><small style="text-align:left">Event</small><small>Time (m:ss)</small><small>Per heat</small></div>':''}<div class="race"><label for="race_${k}">${e.n}</label><input required pattern="[0-9]+:[0-5][0-9]" title="Use minutes:seconds, for example 1:05" id="race_${k}" value="${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}"><input type="number" required min="1" step="any" id="size_${k}" aria-label="${e.n} ${unit} per heat" title="${unit} per heat" value="${e.c}"></div></div>`);
+const groups = ["Girls", "Boys"];
+const raceDefaults = Object.fromEntries(Object.entries(P).map(([key, event]) => [
+  key, event.defaults
+]));
+
+const defaultsStorageKey = "indoor-meet-timeline.defaults.v1";
+
+function useDefaults(settings) {
+  for (const key of Object.keys(D)) {
+    const value = settings?.turnover?.[key];
+    if (Number.isFinite(value) && value >= 0) D[key] = value;
+  }
+  for (const [key, values] of Object.entries(raceDefaults)) {
+    values.forEach((value, index) => {
+      const saved = settings?.races?.[key]?.[index];
+      if (Number.isFinite(saved?.r) && saved.r >= 0) value.r = saved.r;
+      if (Number.isSafeInteger(saved?.heats) && saved.heats >= 0) value.heats = saved.heats;
+    });
+  }
+}
+
+try {
+  const saved = JSON.parse(localStorage.getItem(defaultsStorageKey));
+  useDefaults(saved);
+  if (Number.isFinite(saved?.eventGap) && saved.eventGap >= 0) {
+    $("event-gap").value = saved.eventGap;
+  }
+} catch {
+  // The built-in defaults still work if browser storage is unavailable.
+}
+Object.keys(D).forEach(key => $("d_" + key).value = D[key]);
+
+Object.entries(P).forEach(([key, event], index) => {
+  const header = index === 0 || index === 6
+    ? '<div class="race"><small style="text-align:left">Event</small><small>Time (m:ss)</small><small>Heats</small></div>'
+    : "";
+  const rows = groups.map((group, groupIndex) => {
+    const id = key + "_" + groupIndex;
+    const name = esc(eventName(event.names, groupIndex));
+    const value = raceDefaults[key][groupIndex];
+    const seconds = Math.round(value.r * 60);
+    const time = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+    return `<div class="race">
+      <label for="race_${id}">${name}</label>
+      <input required pattern="[0-9]+:[0-5][0-9]" title="Use minutes:seconds, for example 1:05" id="race_${id}" value="${time}">
+      <input type="number" required min="0" step="1" id="heats_${id}" aria-label="${name} heats" value="${value.heats}">
+    </div>`;
+  }).join("");
+  $("times").insertAdjacentHTML("beforeend", '<div style="break-inside:avoid">' + header + rows + '</div>');
 });
-$("defaults").onsubmit=ev=>{ev.preventDefault();Object.keys(D).forEach(k=>D[k]=+$("d_"+k).value);Object.keys(P).forEach(k=>{let [m,s]=$("race_"+k).value.split(":").map(Number);P[k].r=(60*m+s)/60;P[k].c=+$("size_"+k).value});E=load($("sch").value);build();showDefaults(false)};
-function load(k){return O[k].map(x=>{var e={...P[x]},c=CAT[x];e.extra=c==="h"?D.extra:0;e.t=c==="s"?D.ts:c==="h"?D.th:c==="d"?D.td:D.tr;return e})}
-var E=load(1);
+
+$("defaults").onsubmit = event => {
+  event.preventDefault();
+  const turnover = Object.fromEntries(Object.keys(D).map(key => [key, Number($("d_" + key).value)]));
+  const races = Object.fromEntries(Object.keys(raceDefaults).map(key => [key, groups.map((group, groupIndex) => {
+    const id = key + "_" + groupIndex;
+    const [minutes, seconds] = $("race_" + id).value.split(":").map(Number);
+    return {r: (60 * minutes + seconds) / 60, heats: Number($("heats_" + id).value)};
+  })]));
+  const eventGap = Math.max(0, num($("event-gap").value, 0));
+  const settings = {turnover, races, eventGap};
+  const status = $("defaults-status");
+  if (event.submitter?.id === "save-defaults") {
+    try {
+      localStorage.setItem(defaultsStorageKey, JSON.stringify(settings));
+      status.textContent = "Permanent defaults saved for this browser.";
+    } catch {
+      status.textContent = "This browser could not save permanent defaults. Apply defaults still works for this session.";
+    }
+    return;
+  }
+  status.textContent = "";
+  useDefaults(settings);
+  E = load($("sch").value);
+  build();
+  showDefaults(false);
+};
+
+function eventRows(event, defaults, schedule) {
+  const order = String(schedule) === "1" ? [1, 0] : [0, 1];
+  return order.map(index => ({
+    ...event, ...defaults?.[index], n: eventName(event.names ?? event.n, index)
+  }));
+}
+function load(k) {
+  return O[k].flatMap(key => {
+    const event = {...P[key]};
+    const category = CAT[key];
+    event.extra = category === "h" ? D.extra : 0;
+    event.t = category === "s" ? D.ts : category === "h" ? D.th : category === "d" ? D.td : D.tr;
+    return eventRows(event, raceDefaults[key], k);
+  });
+}
+var E=load($("sch").value || 1);
 function fmt(m){m=((Math.round(m)%1440)+1440)%1440;var h=Math.floor(m/60)%24,mm=m%60,ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+(mm<10?"0":"")+mm+" "+ap}
 function esc(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
 function cell(i,k){return '<td><input type="number" step="any" min="0" data-i="'+i+'" data-k="'+k+'" value="'+E[i][k]+'"></td>'}
 function parseT(s,ref){s=(s||"").trim();if(!s)return 0;var m=/^(\d{1,2})(?::?(\d{2}))?\s*([ap])?m?$/i.exec(s);if(!m)return 0;var h=+m[1],mi=+(m[2]||0),a=(m[3]||"").toLowerCase();if(h>24||mi>59)return 0;if(a){h=h%12+(a==="p"?12:0)}else if(h<=12){var r=ref?parseT(ref):0,h1=h%12,h2=h1+12;h=Math.abs(h1*60+mi-r)<=Math.abs(h2*60+mi-r)?h1:h2}return h*60+mi}
 function tcell(i){var s=E[i].st;return '<td><input class="tm'+(s!=null?' ov':'')+'" type="text" id="st'+i+'" data-i="'+i+'" data-k="st" value="'+(s!=null?fmt(s):'')+'"></td>'}
-function hcell(i,k){return '<td><input type="number" step="1" min="0" id="'+k+i+'" data-i="'+i+'" data-k="'+k+'" value="'+(E[i][k]>0?E[i][k]:'')+'"></td>'}
-function build(){var h="";E.forEach((e,i)=>{h+='<tr><td><button data-mv="'+i+'" data-d="-1">↑</button><button data-mv="'+i+'" data-d="1">↓</button><button data-del="'+i+'">✕</button></td><td class="event-cell"><span class="mobile-time" id="m'+i+'"></span><input aria-label="Event name" class="nm" type="text" data-i="'+i+'" data-k="n" value="'+esc(e.n)+'"><span class="jog"><button data-shift="'+i+'" data-min="-10" aria-label="Start '+esc(e.n)+' 10 minutes earlier">−</button><button data-shift="'+i+'" data-min="10" aria-label="Start '+esc(e.n)+' 10 minutes later">+</button></span></td>'+tcell(i)+cell(i,"g")+cell(i,"c")+cell(i,"r")+cell(i,"t")+hcell(i,"hg")+'<td class="t" aria-label="Length" id="l'+i+'"></td><td class="t" aria-label="Ends" id="z'+i+'"></td></tr>'});$("rows").innerHTML=h;Array.from($("rows").rows).forEach(row=>["","","Start override","Entries per gender","Per heat","Run (min)","Turn/heat","Heats per gender"].forEach((label,j)=>{if(!label)return;row.cells[j].insertAdjacentHTML("afterbegin",'<span class="mobile-key">'+label+'</span>');let input=row.cells[j].querySelector("input");if(input)input.setAttribute("aria-label",label)}));calc()}
-function calc(){var st=$("start").value.split(":"),t0=(+st[0]||0)*60+(+st[1]||0);var win=num($("len").value,4.5)*60,fac=num($("fac").value,1);var t=t0,segs=[],cols=["var(--s1)","var(--s2)","var(--s3)"];
-E.forEach((e,i)=>{var ag=e.c>0?Math.ceil(e.g/e.c):0,hg=e.hg>0?e.hg:ag,hb=hg;var len=((hg+hb)*(e.r+e.t)+(hg>0?e.extra||0:0))*fac;$("hg"+i).placeholder=ag;$("l"+i).textContent=Math.round(len)+" min";var inp=$("st"+i);inp.placeholder=fmt(t);if(e.st!=null)t=e.st;t+=e.shift||0;inp.placeholder=fmt(t);inp.classList.toggle("ov",e.st!=null);$("m"+i).textContent=fmt(t);$("z"+i).textContent=fmt(t+len);segs.push({n:e.n,len,c:cols[i%3],st:t});t+=len});
+function runCell(i) {
+  const seconds = Math.round(E[i].r * 60);
+  return `<td><div class="run-fields">
+    <input type="number" min="0" step="1" aria-label="Run minutes" id="run-min${i}" data-i="${i}" data-k="run-min" value="${Math.floor(seconds / 60)}">
+    <span aria-hidden="true">:</span>
+    <input type="number" min="0" max="59" step="1" aria-label="Run seconds" id="run-sec${i}" data-i="${i}" data-k="run-sec" value="${seconds % 60}">
+  </div></td>`;
+}
+function updateRun(i) {
+  const minutes = Math.max(0, Math.trunc(num($("run-min" + i).value, 0)));
+  const seconds = Math.min(59, Math.max(0, Math.trunc(num($("run-sec" + i).value, 0))));
+  E[i].r = (minutes * 60 + seconds) / 60;
+}
+function hcell(i){return '<td><input type="number" step="1" min="0" data-i="'+i+'" data-k="heats" value="'+E[i].heats+'"></td>'}
+function build(){var h="";E.forEach((e,i)=>{h+='<tr><td><button aria-label="Move event pair up" data-mv="'+i+'" data-d="-1">↑</button><button aria-label="Move event pair down" data-mv="'+i+'" data-d="1">↓</button><button aria-label="Remove event pair" data-del="'+i+'">✕</button></td><td class="event-cell"><span class="mobile-time" id="m'+i+'"></span><input aria-label="Event name" class="nm" type="text" data-i="'+i+'" data-k="n" value="'+esc(e.n)+'"><span class="jog"><button data-shift="'+i+'" data-min="-10" aria-label="Start '+esc(e.n)+' 10 minutes earlier">−</button><button data-shift="'+i+'" data-min="10" aria-label="Start '+esc(e.n)+' 10 minutes later">+</button></span></td>'+tcell(i)+hcell(i)+runCell(i)+cell(i,"t")+'<td class="t" aria-label="Length" id="l'+i+'"></td><td class="t" aria-label="Ends" id="z'+i+'"></td></tr>'});$("rows").innerHTML=h;Array.from($("rows").rows).forEach(row=>["","","Start override","Heats","Run (min / sec)","Turn/heat"].forEach((label,j)=>{if(!label)return;row.cells[j].insertAdjacentHTML("afterbegin",'<span class="mobile-key">'+label+'</span>');let input=row.cells[j].querySelector("input");if(input&&!input.hasAttribute("aria-label"))input.setAttribute("aria-label",label)}));calc()}
+function calc(){var st=$("start").value.split(":"),t0=(+st[0]||0)*60+(+st[1]||0);var win=num($("len").value,4.5)*60,fac=num($("fac").value,1);const eventGap = Math.max(0, num($("event-gap").value, 0));
+let previousEvent = -1;
+var t=t0,segs=[],cols=["var(--s1)","var(--s2)","var(--s3)"];
+E.forEach((event, i) => {
+  const heats = event.heats;
+  const firstRow = i % 2 === 0;
+  // Keep setup before the first group and takedown after the last group.
+  const otherGroupRuns = E[firstRow ? i + 1 : i - 1].heats > 0;
+  const allowance = heats > 0 ? (event.extra || 0) * (otherGroupRuns ? (firstRow ? 10 : 8) / 18 : 1) : 0;
+  const eventIndex = Math.floor(i / 2);
+  if (heats > 0) {
+    if (previousEvent >= 0 && previousEvent !== eventIndex) t += eventGap;
+    previousEvent = eventIndex;
+  }
+  const intervals = Math.max(0, heats - 1) + (heats > 0 && firstRow && otherGroupRuns ? 1 : 0);
+  const duration = (heats * event.r + intervals * event.t + allowance) * fac;
+  $("l" + i).textContent = Math.round(duration) + " min";
+  const input = $("st" + i);
+  if (event.st != null) t = event.st;
+  t += event.shift || 0;
+  input.placeholder = fmt(t);
+  input.classList.toggle("ov", event.st != null);
+  $("m" + i).textContent = fmt(t);
+  $("z" + i).textContent = fmt(t + duration);
+  segs.push({n: event.n, len: duration, c: cols[Math.floor(i / 2) % 3], st: t});
+  t += duration;
+});
 var end=t,total=end-t0,diff=total-win;$("sum").innerHTML='<div><b>'+fmt(end)+'</b><span>Estimated finish</span></div><div><b>'+Math.round(total)+' min</b><span>Total running time</span></div><div><b class="'+(diff>0?"over":"under")+'">'+(diff>0?"+":"")+Math.round(diff)+' min</b><span>'+(diff>0?"Over":"Under")+' the '+num($("len").value,4.5)+'-hr window</span></div>';
 var span=Math.max(total,win,1),b='<div class="bar">',l='<div class="lab">';
 segs.forEach((s,i)=>{var x=(s.st-t0)/span*100,lv=i%3;b+='<div class="seg" title="'+esc(s.n)+': '+fmt(s.st)+' to '+fmt(s.st+s.len)+'" style="left:'+x+'%;width:'+(s.len/span*100)+'%;background:'+s.c+'"></div>';l+='<div class="lb'+(x>86?' r':'')+'" style="left:'+x+'%;height:'+(lv*30+30)+'px;padding-top:'+(lv*30)+'px"><b>'+fmt(s.st)+'</b><span>'+esc(s.n)+'</span></div>'});b+='<div class="mark" style="left:'+Math.min(99.7,win/span*100)+'%"></div></div>'+l+'</div>';$("bar").innerHTML=b}
-document.addEventListener("input",ev=>{var el=ev.target,i=el.getAttribute("data-i");if(i!==null){var k=el.getAttribute("data-k");if(k==="st")return;E[i][k]=k==="n"?el.value:num(el.value,0);calc()}else if(["start","len","fac"].includes(el.id))calc();else if(el.id==="sch"){E=load(el.value);build()}});
-document.addEventListener("change",ev=>{var el=ev.target;if(el.getAttribute("data-k")==="st"){var i=+el.getAttribute("data-i");E[i].st=parseT(el.value,el.placeholder)||null;E[i].shift=0;calc();el.value=E[i].st!=null?fmt(E[i].st):""}});
-document.addEventListener("click",ev=>{var el=ev.target;if(el.hasAttribute("data-shift")){var i=+el.dataset.shift,delta=+el.dataset.min;for(var j=i;j<E.length;j++){if(E[j].st!=null){E[j].st+=delta;$("st"+j).value=fmt(E[j].st)}else if(j===i)E[j].shift=(E[j].shift||0)+delta}calc()}else if(el.hasAttribute("data-t")){$("start").value=el.getAttribute("data-t");calc()}else if(el.hasAttribute("data-mv")){var i=+el.getAttribute("data-mv"),j=i+ +el.getAttribute("data-d");if(j>=0&&j<E.length){[E[i],E[j]]=[E[j],E[i]];build()}}else if(el.hasAttribute("data-del")){E.splice(+el.getAttribute("data-del"),1);build()}else if(el.id==="add"){E.push({n:"New event",g:20,b:20,c:6,r:1,t:1,s:0,d:0});build()}});
+document.addEventListener("input",ev=>{var el=ev.target,i=el.getAttribute("data-i");if(i!==null){var k=el.getAttribute("data-k");if(k==="st")return;if(k==="run-min"||k==="run-sec"){updateRun(Number(i));calc();return}E[i][k]=k==="n"?el.value:k==="heats"?Math.max(0,Math.trunc(num(el.value,0))):num(el.value,0);calc()}else if(["start","len","fac","event-gap"].includes(el.id))calc();else if(el.id==="sch"){E=load(el.value);build()}});
+document.addEventListener("change",ev=>{var el=ev.target;if(["run-min","run-sec"].includes(el.dataset.k)){const i=Number(el.dataset.i),seconds=Math.round(E[i].r*60);$("run-min"+i).value=Math.floor(seconds/60);$("run-sec"+i).value=seconds%60;return}if(el.getAttribute("data-k")==="heats"){el.value=E[+el.dataset.i].heats;return}if(el.getAttribute("data-k")==="st"){var i=+el.getAttribute("data-i");E[i].st=parseT(el.value,el.placeholder)||null;E[i].shift=0;calc();el.value=E[i].st!=null?fmt(E[i].st):""}});
+document.addEventListener("click",ev=>{var el=ev.target;if(el.hasAttribute("data-shift")){var i=+el.dataset.shift,delta=+el.dataset.min;for(var j=i;j<E.length;j++){if(E[j].st!=null){E[j].st+=delta;$("st"+j).value=fmt(E[j].st)}else if(j===i)E[j].shift=(E[j].shift||0)+delta}calc()}else if(el.hasAttribute("data-t")){$("start").value=el.getAttribute("data-t");calc()}else if(el.hasAttribute("data-mv")){const i=2*Math.floor(+el.dataset.mv/2),j=i+2*Number(el.dataset.d);if(j>=0&&j<E.length){const pair=E.splice(i,2);E.splice(j,0,...pair);build()}}else if(el.hasAttribute("data-del")){E.splice(2*Math.floor(+el.dataset.del/2),2);build()}else if(el.id==="add"){E.push(...eventRows({n:"New event",heats:4,r:1,t:1}, undefined, $("sch").value));build()}});
 build();
 })();
 </script>
