@@ -99,21 +99,31 @@ main{padding:12px 10px 28px}.set{gap:10px}.sum{gap:8px 16px}#bar,.desktop-key{di
   .standards-mobile .na{color:var(--mut)}
   .standards-mobile .single-distance th:first-child{width:50%}
 }
+.current-meet{padding:9px 12px;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:13px}.current-meet.today{background:var(--s1);border-color:var(--acc);font-weight:600}.result-links{display:flex;gap:8px;margin-top:7px}.result-links a{display:inline-block;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--acc);text-decoration:none;font-size:12px;font-weight:600}
+@media(max-width:700px){#meet-summary-title{display:none}#meet-list-page .meet-list li{display:grid;grid-template-columns:57px minmax(0,1fr);grid-template-rows:auto auto;gap:2px 8px}.current-meet{font-size:12px;padding:8px 10px}nav{gap:10px;flex-wrap:wrap}.girls-mobile li{padding:5px 0}.girls-mobile .jog button{min-height:33px;height:33px}}
+.result-links{align-items:center}.result-links .results-label{font-size:12px;font-weight:700;color:var(--mut)}
+@media(max-width:700px){.meet-settings select,.meet-settings input,.meet-settings button,.meet-settings .setting-stepper input,.meet-settings .setting-stepper button{height:32px;min-height:32px;padding-top:2px;padding-bottom:2px;font-size:12px}}
+@media(max-width:700px){
+  .result-links{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:center}
+  .result-links a{box-sizing:border-box;text-align:center;padding:7px 4px;border-color:var(--line);font-size:12px}
+  .girls-mobile .jog{display:grid;grid-template-columns:repeat(3,34px);gap:4px;align-items:center;flex-shrink:0}
+  .girls-mobile .jog button{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:34px;min-width:34px;height:34px;min-height:34px;max-height:34px;display:grid;place-items:center;padding:0;font-size:16px;line-height:1}
+}
 </style>
 <main>
 <h1>Indoor Meet Timeline Estimator</h1>
-<section class="card meet-summary" aria-labelledby="meet-summary-title">
-<b id="meet-summary-title">Upcoming meets</b>
-<ul class="meet-list" id="upcoming-meets"></ul>
-</section>
-<nav><button id="meet" aria-pressed="true">Meet Timeline</button><button id="defs" aria-pressed="false">Defaults</button><button id="resource-tab" aria-pressed="false">Resources</button><button id="standards-tab" aria-pressed="false">Standards</button></nav><section id="timeline">
+<div class="current-meet" id="current-meet"></div>
+<div class="result-links"><span class="results-label">RESULTS:</span><a href="https://milesplit.live/overall?state=NY" target="_blank" rel="noopener">MileSplit Live</a><a href="https://www.leonetiming.com/results/" target="_blank" rel="noopener">Leone Timing</a></div>
+<nav><button id="meet" aria-pressed="true">Meet Timeline</button><button id="upcoming-tab" aria-pressed="false">Meets</button><button id="defs" aria-pressed="false">Defaults</button><button id="resource-tab" aria-pressed="false">Resources</button><button id="standards-tab" aria-pressed="false">Standards</button></nav>
+<section id="meet-list-page" class="card meet-summary" aria-labelledby="meet-summary-title" hidden><b id="meet-summary-title">Upcoming meets</b><ul class="meet-list" id="upcoming-meets"></ul></section>
+<section id="timeline">
 <div class="card">
 <div class="set meet-settings">
 <label>CNYITA schedule<select id="sch"><option value="1">Schedule 1</option><option value="2" selected>Schedule 2</option></select></label>
 <label>Meet start<input type="time" id="start" value="14:00"></label>
 <div class="pre"><button data-t="16:30">4:30 PM</button><button data-t="09:00">9:00 AM</button><button data-t="14:00">2:00 PM</button><button data-t="19:00">7:00 PM</button></div>
 <label class="phone-preset">Start preset<select id="start-preset"><option value="">Custom</option><option value="16:30">4:30 PM</option><option value="09:00">9:00 AM</option><option value="14:00">2:00 PM</option><option value="19:00">7:00 PM</option></select></label>
-<div><label for="event-gap">Between events (min)</label><div class="setting-stepper"><button type="button" data-setting="event-gap" data-step="-1" aria-label="Decrease between-event time by one minute">−</button><input type="number" id="event-gap" value="5" min="0" step="any"><button type="button" data-setting="event-gap" data-step="1" aria-label="Increase between-event time by one minute">+</button></div></div>
+<div><label for="event-gap">Between events (min)</label><div class="setting-stepper"><button type="button" data-setting="event-gap" data-step="-1" aria-label="Decrease between-event time by one minute">−</button><input type="number" id="event-gap" value="4" min="0" step="any"><button type="button" data-setting="event-gap" data-step="1" aria-label="Increase between-event time by one minute">+</button></div></div>
 <div><label for="fac">Speed factor</label><div class="setting-stepper"><button type="button" data-setting="fac" data-step="-0.05" aria-label="Decrease speed factor by 0.05">−</button><input type="number" id="fac" value="1" step="0.05" min="0.5"><button type="button" data-setting="fac" data-step="0.05" aria-label="Increase speed factor by 0.05">+</button></div></div>
 <div class="phone-window" id="phone-window" aria-live="polite"></div>
 </div>
@@ -134,8 +144,8 @@ main{padding:12px 10px 28px}.set{gap:10px}.sum{gap:8px 16px}#bar,.desktop-key{di
 </section><form id="defaults" hidden>
 <div class="card"><label>Meet length (hrs)<input type="number" required id="len" value="4.5" step="0.25" min="1"></label></div>
 <div class="card"><b>Race duration and heat count</b><br><small>Times are estimates, not verified averages. Set the number of heats for each group.</small><div id="times"></div></div>
-<div class="card"><b>Turnover per heat</b> <small>Decimal minutes</small><div class="set" style="margin-top:10px"><label>Sprints<input type="number" required min="0" step="any" id="d_ts" value="0.85"></label><label>600m+<input type="number" required min="0" step="any" id="d_td" value="1.25"></label><label>Relays<input type="number" required min="0" step="any" id="d_tr" value="1.25"></label><label>Hurdles<input type="number" required min="0" step="any" id="d_th" value="0.85"></label></div></div>
-<div class="card"><b>Hurdle setup and takedown</b><div class="set" style="margin-top:8px"><label>Once per event (min)<input required type="number" min="0" step="any" id="d_extra" value="18"></label><small>10 minutes to set up and 8 to take down. Added once across both genders.</small></div></div>
+<div class="card"><b>Turnover per heat</b> <small>Decimal minutes</small><div class="set" style="margin-top:10px"><label>Sprints<input type="number" required min="0" step="any" id="d_ts" value="0.5"></label><label>600m+<input type="number" required min="0" step="any" id="d_td" value="0.5"></label><label>Relays<input type="number" required min="0" step="any" id="d_tr" value="0.5"></label><label>Hurdles<input type="number" required min="0" step="any" id="d_th" value="0.5"></label></div></div>
+<div class="card"><b>Hurdle setup and takedown</b><div class="set" style="margin-top:8px"><label>Once per event (min)<input required type="number" min="0" step="any" id="d_extra" value="10"></label><small>Split between setup and takedown. Added once across both genders.</small></div></div>
 <div class="set"><div><button id="apply" type="submit">Apply defaults</button><br><small>Reloads the schedule and replaces event edits.</small></div>
 <div><button id="save-defaults" type="submit">Save as permanent defaults</button><br><small>Uses these settings when you reopen this page in this browser.</small></div></div>
 <p id="defaults-status" role="status"></p></form>
@@ -170,19 +180,19 @@ function eventName(names, groupIndex) {
 }
 var P={
 smr:R("JV Sprint Medley Relay", [270, 1], [270, 1]),
-r42:R("4x200m Relay", [120, 4], [110, 3]),
+r42:R("4x200m Relay", [120, 3], [110, 3]),
 d32:R(["3000m", "3200m"], [885, 1], [885, 1]),
-d55:R("55m Dash", [9, 7], [8, 7]),
-d10:R("1000m", [225, 2], [200, 2]),
-d6:R("600m", [120, 3], [132, 3]),
-hh:R("55m Hurdles", [11, 4], [10, 4]),
-d3:R("300m", [50, 7], [45, 7]),
-r48:R("4x800m Relay", [750, 1], [640, 2]),
-r44:R("4x400m Relay", [300, 2], [280, 2]),
-d16:R(["1500m", "1600m"], [400, 1], [360, 1])};
+d55:R("55m Dash", [9, 5.75], [8, 7]),
+d10:R("1000m", [225, 1.75], [200, 2]),
+d6:R("600m", [120, 2], [132, 3]),
+hh:R("55m Hurdles", [11, 4], [10, 2.75]),
+d3:R("300m", [50, 6], [45, 7]),
+r48:R("4x800m Relay", [750, 1], [640, 1]),
+r44:R("4x400m Relay", [300, 1], [280, 1]),
+d16:R(["1500m", "1600m"], [400, 1.25], [360, 1.25])};
 var O={1:["smr","r42","d32","d55","d10","d6","hh","d3","r48","r44","d16"],2:["smr","d10","r44","d55","d6","d16","hh","d3","r48","r42","d32"]};
 var CAT={smr:"r",r42:"r",r44:"r",r48:"r",d55:"s",d3:"s",hh:"h",d32:"d",d10:"d",d6:"d",d16:"d"};
-var D={extra:18,ts:0.85,td:1.25,tr:1.25,th:0.85};
+var D={extra:10,ts:0.5,td:0.5,tr:0.5,th:0.5};
 var $=i=>document.getElementById(i);
 const meets = [
   {date:"2026-12-11", start:"4:30 PM", name:"Jack Morse Kickoff Meet", schedule:1, competition:"S. JEFF"},
@@ -198,39 +208,30 @@ const meets = [
   {date:"2027-03-05", endDate:"2027-03-06", start:"TBD", name:"NYSPHSAA State Championships", schedule:null, competition:""}
 ];
 
-let mobileMeetIndex = 1;
-let upcomingMeetCount = 0;
-
 function renderUpcomingMeets(selectSchedule = false) {
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone:"America/New_York", year:"numeric", month:"2-digit", day:"2-digit"
   }).format(new Date());
   const upcoming = meets.filter(meet => (meet.endDate || meet.date) >= today);
-  upcomingMeetCount = upcoming.length;
-  if (mobileMeetIndex >= upcoming.length) mobileMeetIndex = 1;
   const currentMeet = upcoming.find(meet => meet.date <= today && today <= (meet.endDate || meet.date));
   if (selectSchedule && currentMeet?.schedule) $("sch").value = String(currentMeet.schedule);
+  const featured = currentMeet || upcoming[0];
+  $("current-meet").classList.toggle("today", Boolean(currentMeet));
+  $("current-meet").textContent = featured ? featured.date.slice(5).replace("-", "/") + " · " + featured.start + " · " + featured.name + " · " + (featured.competition || "Competition TBD") : "No upcoming meets listed.";
   $("upcoming-meets").innerHTML = upcoming.length === 0
     ? '<li class="phone-visible">No upcoming meets listed.</li>'
-    : upcoming.map((meet, index) => {
+    : upcoming.map(meet => {
       const date = meet.date.slice(5).replace("-", "/") + (meet.endDate ? "–" + meet.endDate.slice(5).replace("-", "/") : "");
       const schedule = meet.schedule ? "SCHED " + meet.schedule : "SCHED TBD";
       const competition = meet.competition || (meet.schedule ? "No listed primary competition" : "Competition TBD");
       const current = meet === currentMeet;
-      const visible = index === 0 || index === mobileMeetIndex;
-      return `<li class="${current ? "today " : ""}${visible ? "phone-visible " : ""}${index === mobileMeetIndex && upcoming.length > 2 ? "browsable" : ""}"${current ? ' aria-current="date"' : ""}>
+      return `<li class="${current ? "today" : ""}"${current ? ' aria-current="date"' : ""}>
         <time datetime="${meet.date}">${date}</time>
         <span class="meet-start">${meet.start}</span>
-        <span class="meet-name">${esc(meet.name)} (${schedule})</span>${index === mobileMeetIndex && upcoming.length > 2 ? '<span class="meet-browse"><button type="button" data-meet-browse="1" aria-label="Next upcoming meet">↓</button></span>' : ""}
+        <span class="meet-name">${esc(meet.name)} (${schedule})</span>
         <span class="meet-competition">${competition}</span>
       </li>`;
     }).join("");
-}
-function browseMeet(direction) {
-  const remaining = upcomingMeetCount - 1;
-  if (remaining <= 1) return;
-  mobileMeetIndex = ((mobileMeetIndex - 1 + direction + remaining) % remaining) + 1;
-  renderUpcomingMeets();
 }
 renderUpcomingMeets(true);
 function num(v,d){v=parseFloat(v);return isNaN(v)?d:v}
@@ -239,10 +240,11 @@ function showTab(tab) {
   $("defaults").hidden = tab !== "defs";
   $("resources").hidden = tab !== "resource-tab";
   $("standards").hidden = tab !== "standards-tab";
-  ["meet", "defs", "resource-tab", "standards-tab"].forEach(id => $(id).setAttribute("aria-pressed", id === tab));
+  $("meet-list-page").hidden = tab !== "upcoming-tab";
+  ["meet", "upcoming-tab", "defs", "resource-tab", "standards-tab"].forEach(id => $(id).setAttribute("aria-pressed", id === tab));
 }
 function showDefaults(on){showTab(on?"defs":"meet")}
-$("meet").onclick=()=>showTab("meet");$("defs").onclick=()=>showTab("defs");$("resource-tab").onclick=()=>showTab("resource-tab");$("standards-tab").onclick=()=>showTab("standards-tab");
+$("meet").onclick=()=>showTab("meet");$("upcoming-tab").onclick=()=>showTab("upcoming-tab");$("defs").onclick=()=>showTab("defs");$("resource-tab").onclick=()=>showTab("resource-tab");$("standards-tab").onclick=()=>showTab("standards-tab");
 function buildMobileStandards() {
   const desktop = document.querySelector("#standards .standards-table");
   const rows = [...desktop.tBodies[0].rows];
@@ -327,7 +329,7 @@ function useDefaults(settings) {
     values.forEach((value, index) => {
       const saved = settings?.races?.[key]?.[index];
       if (Number.isFinite(saved?.r) && saved.r >= 0) value.r = saved.r;
-      if (Number.isSafeInteger(saved?.heats) && saved.heats >= 0) value.heats = saved.heats;
+      if (Number.isFinite(saved?.heats) && saved.heats >= 0) value.heats = saved.heats;
     });
   }
 }
@@ -360,7 +362,7 @@ O[$("sch").value || 1].forEach((key, index) => {
       <input required pattern="[0-9]+:[0-5][0-9]" title="Use minutes:seconds, for example 1:05" id="race_${id}" value="${time}">
       <div class="heat-controls">
         <button type="button" data-heat-id="heats_${id}" data-heat-step="-1" aria-label="Decrease ${name} heats">−</button>
-        <input type="number" required min="0" step="1" id="heats_${id}" aria-label="${name} heats" value="${value.heats}">
+        <input type="number" required min="0" step="any" id="heats_${id}" aria-label="${name} heats" value="${value.heats}">
         <button type="button" data-heat-id="heats_${id}" data-heat-step="1" aria-label="Increase ${name} heats">+</button>
       </div>
     </div>`;
@@ -438,7 +440,7 @@ function updateRun(i) {
   const seconds = Math.min(59, Math.max(0, Math.trunc(num($("run-sec" + i).value, 0))));
   E[i].r = (minutes * 60 + seconds) / 60;
 }
-function hcell(i){return '<td><input type="number" step="1" min="0" data-i="'+i+'" data-k="heats" value="'+E[i].heats+'"></td>'}
+function hcell(i){return '<td><input type="number" step="any" min="0" data-i="'+i+'" data-k="heats" value="'+E[i].heats+'"></td>'}
 function build(){var h="";E.forEach((e,i)=>{h+='<tr class="'+(e.gender==="Boys"?"boys-row":"girls-row")+'"><td><button aria-label="Move event pair up" data-mv="'+i+'" data-d="-1">↑</button><button aria-label="Move event pair down" data-mv="'+i+'" data-d="1">↓</button><button aria-label="Remove event pair" data-del="'+i+'">✕</button></td><td class="event-cell"><span class="mobile-time" id="m'+i+'"></span><input aria-label="Event name" class="nm" type="text" data-i="'+i+'" data-k="n" value="'+esc(e.n)+'"><span class="jog"><button data-shift="'+i+'" data-min="-5" aria-label="Start '+esc(e.n)+' 5 minutes earlier">−</button><button data-shift="'+i+'" data-min="5" aria-label="Start '+esc(e.n)+' 5 minutes later">+</button></span></td>'+tcell(i)+hcell(i)+runCell(i)+cell(i,"t")+'<td class="t" aria-label="Length" id="l'+i+'"></td><td class="t" aria-label="Ends" id="z'+i+'"></td></tr>'});$("rows").innerHTML=h;Array.from($("rows").rows).forEach(row=>["","","Start override","Heats","Run (min / sec)","Turn/heat"].forEach((label,j)=>{if(!label)return;row.cells[j].insertAdjacentHTML("afterbegin",'<span class="mobile-key">'+label+'</span>');let input=row.cells[j].querySelector("input");if(input&&!input.hasAttribute("aria-label"))input.setAttribute("aria-label",label)}));calc()}
 function calc(){var st=$("start").value.split(":"),t0=(+st[0]||0)*60+(+st[1]||0);var win=num($("len").value,4.5)*60,fac=num($("fac").value,1);const eventGap = Math.max(0, num($("event-gap").value, 0));
 let previousEvent = -1;
@@ -474,9 +476,9 @@ var span=Math.max(total,win,1),b='<div class="bar">',l='<div class="lab">';
 const girls = segs.filter(s => s.gender === "Girls" && s.heats > 0);
 $("girls-mobile").innerHTML = "<b>Girls timeline</b>" + (girls.some(s=>completedGirls.has(completedKey(s.n))) ? '<button type="button" class="completed-reset" data-show-completed>Show completed</button>' : "") + "<ol>" + girls.filter(s=>!completedGirls.has(completedKey(s.n))).map(s => `<li><time>${fmt(s.st)}</time><span>${esc(s.n.replace(/ — Girls$/, ""))}</span><span class="jog"><button type="button" data-shift="${s.index}" data-min="-5" aria-label="Start ${esc(s.n)} 5 minutes earlier">−</button><button type="button" data-shift="${s.index}" data-min="5" aria-label="Start ${esc(s.n)} 5 minutes later">+</button><button type="button" data-complete-event="${s.index}" aria-label="Mark ${esc(s.n)} completed">×</button></span></li>`).join("") + "</ol>";
 girls.forEach((s,i)=>{var x=(s.st-t0)/span*100,lv=i%3;b+='<div class="seg" title="'+esc(s.n)+': '+fmt(s.st)+' to '+fmt(s.st+s.len)+'" style="left:'+x+'%;width:'+(s.len/span*100)+'%;background:'+s.c+'"></div>';l+='<div class="lb'+(x>86?' r':'')+'" style="left:'+x+'%;height:'+(lv*30+30)+'px;padding-top:'+(lv*30)+'px"><b>'+fmt(s.st)+'</b><span>'+esc(s.n)+'</span></div>'});b+='<div class="mark" style="left:'+Math.min(99.7,win/span*100)+'%"></div></div>'+l+'</div>';$("bar").innerHTML=b}
-document.addEventListener("input",ev=>{var el=ev.target,i=el.getAttribute("data-i");if(i!==null){var k=el.getAttribute("data-k");if(k==="st")return;if(k==="run-min"||k==="run-sec"){updateRun(Number(i));calc();return}E[i][k]=k==="n"?el.value:k==="heats"?Math.max(0,Math.trunc(num(el.value,0))):num(el.value,0);calc()}else if(el.id==="start-preset"){if(el.value){$("start").value=el.value;calc()}}else if(["start","len","fac","event-gap"].includes(el.id))calc();else if(el.id==="sch"){reorderDefaults(el.value);E=load(el.value);build()}});
+document.addEventListener("input",ev=>{var el=ev.target,i=el.getAttribute("data-i");if(i!==null){var k=el.getAttribute("data-k");if(k==="st")return;if(k==="run-min"||k==="run-sec"){updateRun(Number(i));calc();return}E[i][k]=k==="n"?el.value:k==="heats"?Math.max(0,num(el.value,0)):num(el.value,0);calc()}else if(el.id==="start-preset"){if(el.value){$("start").value=el.value;calc()}}else if(["start","len","fac","event-gap"].includes(el.id))calc();else if(el.id==="sch"){reorderDefaults(el.value);E=load(el.value);build()}});
 document.addEventListener("change",ev=>{var el=ev.target;if(["run-min","run-sec"].includes(el.dataset.k)){const i=Number(el.dataset.i),seconds=Math.round(E[i].r*60);$("run-min"+i).value=Math.floor(seconds/60);$("run-sec"+i).value=seconds%60;return}if(el.getAttribute("data-k")==="heats"){el.value=E[+el.dataset.i].heats;return}if(el.getAttribute("data-k")==="st"){var i=+el.getAttribute("data-i");E[i].st=parseT(el.value,el.placeholder)||null;E[i].shift=0;calc();el.value=E[i].st!=null?fmt(E[i].st):""}});
-document.addEventListener("click",ev=>{var el=ev.target;const resourceButton=el.closest?.(".resource-open");if(resourceButton){openResource(resourceButton);return}if(el.hasAttribute("data-meet-browse")){browseMeet(Number(el.dataset.meetBrowse));return}if(el.hasAttribute("data-complete-event")){completedGirls.add(completedKey(E[Number(el.dataset.completeEvent)].n));saveCompleted();calc();return}if(el.hasAttribute("data-show-completed")){for(const key of completedGirls){if(key.startsWith($("sch").value+"|"))completedGirls.delete(key)}saveCompleted();calc();return}if(el.hasAttribute("data-setting")){const field=$(el.dataset.setting),minimum=el.dataset.setting==="fac"?0.5:0;field.value=Math.max(minimum,Math.round((num(field.value,minimum)+Number(el.dataset.step))*100)/100);calc();return}if(el.hasAttribute("data-heat-id")){const field=$(el.dataset.heatId);field.value=Math.max(0, Math.trunc(num(field.value,0))+Number(el.dataset.heatStep));return}if(el.hasAttribute("data-shift")){shiftEvent(Number(el.dataset.shift),Number(el.dataset.min))}else if(el.hasAttribute("data-t")){$("start").value=el.getAttribute("data-t");calc()}else if(el.hasAttribute("data-mv")){const i=2*Math.floor(+el.dataset.mv/2),j=i+2*Number(el.dataset.d);if(j>=0&&j<E.length){const pair=E.splice(i,2);E.splice(j,0,...pair);build()}}else if(el.hasAttribute("data-del")){E.splice(2*Math.floor(+el.dataset.del/2),2);build()}else if(el.id==="add"){E.push(...eventRows({n:"New event",heats:4,r:1,t:1}));build()}});
+document.addEventListener("click",ev=>{var el=ev.target;const resourceButton=el.closest?.(".resource-open");if(resourceButton){openResource(resourceButton);return}if(el.hasAttribute("data-complete-event")){completedGirls.add(completedKey(E[Number(el.dataset.completeEvent)].n));saveCompleted();calc();return}if(el.hasAttribute("data-show-completed")){for(const key of completedGirls){if(key.startsWith($("sch").value+"|"))completedGirls.delete(key)}saveCompleted();calc();return}if(el.hasAttribute("data-setting")){const field=$(el.dataset.setting),minimum=el.dataset.setting==="fac"?0.5:0;field.value=Math.max(minimum,Math.round((num(field.value,minimum)+Number(el.dataset.step))*100)/100);calc();return}if(el.hasAttribute("data-heat-id")){const field=$(el.dataset.heatId);field.value=Math.max(0, Math.round((num(field.value,0)+Number(el.dataset.heatStep))*1000000)/1000000);return}if(el.hasAttribute("data-shift")){shiftEvent(Number(el.dataset.shift),Number(el.dataset.min))}else if(el.hasAttribute("data-t")){$("start").value=el.getAttribute("data-t");calc()}else if(el.hasAttribute("data-mv")){const i=2*Math.floor(+el.dataset.mv/2),j=i+2*Number(el.dataset.d);if(j>=0&&j<E.length){const pair=E.splice(i,2);E.splice(j,0,...pair);build()}}else if(el.hasAttribute("data-del")){E.splice(2*Math.floor(+el.dataset.del/2),2);build()}else if(el.id==="add"){E.push(...eventRows({n:"New event",heats:4,r:1,t:1}));build()}});
 build();
 })();
 </script>
