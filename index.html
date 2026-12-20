@@ -109,6 +109,24 @@ main{padding:12px 10px 28px}.set{gap:10px}.sum{gap:8px 16px}#bar,.desktop-key{di
   .girls-mobile .jog{display:grid;grid-template-columns:repeat(3,34px);gap:4px;align-items:center;flex-shrink:0}
   .girls-mobile .jog button{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:34px;min-width:34px;height:34px;min-height:34px;max-height:34px;display:grid;place-items:center;padding:0;font-size:16px;line-height:1}
 }
+@media(max-width:700px){
+  html,body{width:100%;max-width:100%;margin:0;overflow-x:clip}
+  main{box-sizing:border-box;width:100%;max-width:100%;padding-left:10px;padding-right:10px}
+  main>*,.card,.meet-settings>*,.result-links>*{box-sizing:border-box;min-width:0;max-width:100%}
+  .current-meet{overflow-wrap:anywhere;white-space:normal}
+  nav button{min-width:0;white-space:nowrap}
+  .result-links{width:100%;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
+  .result-links a{min-width:0;white-space:normal}
+  .meet-settings .setting-stepper{grid-template-columns:26px minmax(0,1fr) 26px}
+  .meet-settings .setting-stepper button{min-width:26px;width:26px}
+  .meet-settings #start{appearance:none;-webkit-appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:32px;min-height:32px;max-height:32px;margin:0;padding:0 5px;line-height:30px;font-size:12px;text-align:left}
+  .meet-settings #start::-webkit-date-and-time-value{min-height:0;margin:0;text-align:left;line-height:30px}
+  .meet-settings #start::-webkit-datetime-edit{padding:0;min-width:0}
+  .meet-settings #start::-webkit-calendar-picker-indicator{margin:0;padding:0}
+  .phone-window{padding-bottom:0;align-self:end;display:flex;height:32px;align-items:center}
+  .scroll .event-cell .nm{width:100%;min-width:0;max-width:100%}
+  .girls-mobile li>span:not(.jog){min-width:0;overflow-wrap:anywhere}
+}
 </style>
 <main>
 <h1>Indoor Meet Timeline Estimator</h1>
@@ -119,11 +137,11 @@ main{padding:12px 10px 28px}.set{gap:10px}.sum{gap:8px 16px}#bar,.desktop-key{di
 <section id="timeline">
 <div class="card">
 <div class="set meet-settings">
-<label>CNYITA schedule<select id="sch"><option value="1">Schedule 1</option><option value="2" selected>Schedule 2</option></select></label>
+<label>Schedule<select id="sch"><option value="1">Schedule 1</option><option value="2" selected>Schedule 2</option></select></label>
 <label>Meet start<input type="time" id="start" value="14:00"></label>
 <div class="pre"><button data-t="16:30">4:30 PM</button><button data-t="09:00">9:00 AM</button><button data-t="14:00">2:00 PM</button><button data-t="19:00">7:00 PM</button></div>
 <label class="phone-preset">Start preset<select id="start-preset"><option value="">Custom</option><option value="16:30">4:30 PM</option><option value="09:00">9:00 AM</option><option value="14:00">2:00 PM</option><option value="19:00">7:00 PM</option></select></label>
-<div><label for="event-gap">Between events (min)</label><div class="setting-stepper"><button type="button" data-setting="event-gap" data-step="-1" aria-label="Decrease between-event time by one minute">−</button><input type="number" id="event-gap" value="4" min="0" step="any"><button type="button" data-setting="event-gap" data-step="1" aria-label="Increase between-event time by one minute">+</button></div></div>
+<div><label for="event-gap">Event gaps (min)</label><div class="setting-stepper"><button type="button" data-setting="event-gap" data-step="-1" aria-label="Decrease between-event time by one minute">−</button><input type="number" id="event-gap" value="4" min="0" step="any"><button type="button" data-setting="event-gap" data-step="1" aria-label="Increase between-event time by one minute">+</button></div></div>
 <div><label for="fac">Speed factor</label><div class="setting-stepper"><button type="button" data-setting="fac" data-step="-0.05" aria-label="Decrease speed factor by 0.05">−</button><input type="number" id="fac" value="1" step="0.05" min="0.5"><button type="button" data-setting="fac" data-step="0.05" aria-label="Increase speed factor by 0.05">+</button></div></div>
 <div class="phone-window" id="phone-window" aria-live="polite"></div>
 </div>
@@ -470,11 +488,11 @@ E.forEach((event, i) => {
   t += duration;
 });
 var end=t,total=end-t0,diff=total-win;
-$("phone-window").innerHTML='<b class="'+(diff>0?"over":"under")+'">'+(diff>0?"+":"")+Math.round(diff)+' min</b><small>'+(diff>0?"Over":"Under")+' '+num($("len").value,4.5)+'-hr window</small>';
+$("phone-window").innerHTML='<b class="'+(diff>0?"over":"under")+'">'+(diff>0?"+":"")+Math.round(diff)+' min</b>';
 $("start-preset").value=["16:30","09:00","14:00","19:00"].includes($("start").value)?$("start").value:"";$("sum").innerHTML='<div><b>'+fmt(end)+'</b><span>Estimated finish</span></div><div><b>'+Math.round(total)+' min</b><span>Total running time</span></div><div><b class="'+(diff>0?"over":"under")+'">'+(diff>0?"+":"")+Math.round(diff)+' min</b><span>'+(diff>0?"Over":"Under")+' the '+num($("len").value,4.5)+'-hr window</span></div>';
 var span=Math.max(total,win,1),b='<div class="bar">',l='<div class="lab">';
 const girls = segs.filter(s => s.gender === "Girls" && s.heats > 0);
-$("girls-mobile").innerHTML = "<b>Girls timeline</b>" + (girls.some(s=>completedGirls.has(completedKey(s.n))) ? '<button type="button" class="completed-reset" data-show-completed>Show completed</button>' : "") + "<ol>" + girls.filter(s=>!completedGirls.has(completedKey(s.n))).map(s => `<li><time>${fmt(s.st)}</time><span>${esc(s.n.replace(/ — Girls$/, ""))}</span><span class="jog"><button type="button" data-shift="${s.index}" data-min="-5" aria-label="Start ${esc(s.n)} 5 minutes earlier">−</button><button type="button" data-shift="${s.index}" data-min="5" aria-label="Start ${esc(s.n)} 5 minutes later">+</button><button type="button" data-complete-event="${s.index}" aria-label="Mark ${esc(s.n)} completed">×</button></span></li>`).join("") + "</ol>";
+$("girls-mobile").innerHTML = "<b>Girls timeline</b>" + (girls.some(s=>completedGirls.has(completedKey(s.n))) ? '<button type="button" class="completed-reset" data-show-completed>Show completed</button>' : "") + "<ol>" + girls.filter(s=>!completedGirls.has(completedKey(s.n))).map(s => `<li><time>${fmt(s.st)}</time><span>${esc(s.n.replace(/ — Girls$/, "").replace("JV Sprint Medley Relay", "JV SMR"))}</span><span class="jog"><button type="button" data-shift="${s.index}" data-min="-5" aria-label="Start ${esc(s.n)} 5 minutes earlier">−</button><button type="button" data-shift="${s.index}" data-min="5" aria-label="Start ${esc(s.n)} 5 minutes later">+</button><button type="button" data-complete-event="${s.index}" aria-label="Mark ${esc(s.n)} completed">×</button></span></li>`).join("") + "</ol>";
 girls.forEach((s,i)=>{var x=(s.st-t0)/span*100,lv=i%3;b+='<div class="seg" title="'+esc(s.n)+': '+fmt(s.st)+' to '+fmt(s.st+s.len)+'" style="left:'+x+'%;width:'+(s.len/span*100)+'%;background:'+s.c+'"></div>';l+='<div class="lb'+(x>86?' r':'')+'" style="left:'+x+'%;height:'+(lv*30+30)+'px;padding-top:'+(lv*30)+'px"><b>'+fmt(s.st)+'</b><span>'+esc(s.n)+'</span></div>'});b+='<div class="mark" style="left:'+Math.min(99.7,win/span*100)+'%"></div></div>'+l+'</div>';$("bar").innerHTML=b}
 document.addEventListener("input",ev=>{var el=ev.target,i=el.getAttribute("data-i");if(i!==null){var k=el.getAttribute("data-k");if(k==="st")return;if(k==="run-min"||k==="run-sec"){updateRun(Number(i));calc();return}E[i][k]=k==="n"?el.value:k==="heats"?Math.max(0,num(el.value,0)):num(el.value,0);calc()}else if(el.id==="start-preset"){if(el.value){$("start").value=el.value;calc()}}else if(["start","len","fac","event-gap"].includes(el.id))calc();else if(el.id==="sch"){reorderDefaults(el.value);E=load(el.value);build()}});
 document.addEventListener("change",ev=>{var el=ev.target;if(["run-min","run-sec"].includes(el.dataset.k)){const i=Number(el.dataset.i),seconds=Math.round(E[i].r*60);$("run-min"+i).value=Math.floor(seconds/60);$("run-sec"+i).value=seconds%60;return}if(el.getAttribute("data-k")==="heats"){el.value=E[+el.dataset.i].heats;return}if(el.getAttribute("data-k")==="st"){var i=+el.getAttribute("data-i");E[i].st=parseT(el.value,el.placeholder)||null;E[i].shift=0;calc();el.value=E[i].st!=null?fmt(E[i].st):""}});
